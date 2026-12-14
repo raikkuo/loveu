@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>for you</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --desk: #e9d9d6;
+    --paper: #fffaf6;
+    --ink: #3b2f33;
+    --soft: #8a6f76;
+    --rose: #b5546b;
+    --line: #ecd9d3;
+    --env-back: #d9a7b0;
+    --env-front: #e8bcc4;
+    --env-flap: #dfaeb7;
+    --bg1: #fde8ec;
+    --bg2: #f3d6e4;
+    --bg3: #e6dcf2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --desk: #2a1f23;
+      --paper: #3a2b30;
+      --ink: #f4e6e2;
+      --soft: #c9a9b0;
+      --rose: #e58aa0;
+      --line: #55414a;
+      --env-back: #8d5a67;
+      --env-front: #a46d7b;
+      --env-flap: #98626f;
+      --bg1: #3a2230;
+      --bg2: #2c1f33;
+      --bg3: #22192b;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: var(--desk);
+    background: linear-gradient(160deg, var(--bg1), var(--bg2) 55%, var(--bg3)) fixed;
+    color: var(--ink);
+    font-family: "Lora", Georgia, serif;
+    font-size: 18px;
+    line-height: 1.8;
+    padding: calc(40px + env(safe-area-inset-top, 0px)) 16px calc(64px + env(safe-area-inset-bottom, 0px));
+    -webkit-text-size-adjust: 100%;
+    overflow-x: hidden;
+  }
+  #stage, .letter { position: relative; z-index: 1; }
+
+  /* floating background */
+  .bg { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  .bg i {
+    position: absolute; bottom: -60px; display: block; font-style: normal;
+    opacity: 0; animation: floatUp linear infinite;
+  }
+  .bg .heart { color: var(--rose); }
+  .bg .petal {
+    width: 14px; height: 18px; background: #f4a9bd; opacity: 0;
+    border-radius: 80% 0 80% 0;
+  }
+  .bg .spark { color: #fff; text-shadow: 0 0 8px #fff; }
+  @keyframes floatUp {
+    0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+    12% { opacity: .55; }
+    88% { opacity: .45; }
+    100% { transform: translate3d(var(--dx, 30px), -112vh, 0) rotate(260deg); opacity: 0; }
+  }
+
+  /* envelope */
+  #stage { max-width: 460px; margin: 12vh auto 0; text-align: center; perspective: 900px; transition: opacity .6s ease, transform .6s ease; }
+  #stage.gone { opacity: 0; transform: translateY(20px) scale(.96); pointer-events: none; }
+  .envelope {
+    all: unset; cursor: pointer; display: block; position: relative;
+    width: 100%; aspect-ratio: 3 / 2; margin-top: 60px;
+    background: var(--env-back); border-radius: 6px;
+    box-shadow: 0 12px 30px rgba(60, 30, 40, .25);
+  }
+  .envelope:focus-visible { outline: 3px solid var(--rose); outline-offset: 6px; }
+  .peek {
+    position: absolute; left: 6%; right: 6%; top: 4%; height: 80%;
+    background: var(--paper); border-radius: 3px;
+    transition: transform .7s ease .35s;
+  }
+  .pocket {
+    position: absolute; inset: 0; background: var(--env-front); border-radius: 6px;
+    clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
+  }
+  .flap {
+    position: absolute; left: 0; right: 0; top: 0; height: 58%;
+    background: var(--env-flap);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top center;
+    transition: transform .7s ease;
+  }
+  .seal {
+    position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px;
+    border-radius: 50%; background: var(--rose); color: #fff;
+    display: grid; place-items: center; font-size: 24px; line-height: 1;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, .25);
+    transition: opacity .3s ease;
+  }
+  .envelope.open .flap { transform: rotateX(180deg); }
+  .envelope.open .seal { opacity: 0; }
+  .envelope.open .peek { transform: translateY(-38%); }
+  .hint { font-family: "Caveat", "Segoe Script", cursive; font-size: 30px; color: var(--rose); margin: 28px 0 0; line-height: 1.2; }
+
+  /* letter */
+  .letter {
+    max-width: 640px; margin: 0 auto;
+    background: var(--paper);
+    padding: 56px 52px 40px;
+    border-radius: 4px;
+    box-shadow: 0 10px 30px rgba(60, 30, 40, .18);
+    background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 31px, var(--line) 32px);
+    background-position: 0 70px;
+    animation: rise .9s ease both;
+  }
+  .letter[hidden] { display: none; }
+  @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+  .greeting { font-family: "Caveat", "Segoe Script", cursive; font-size: 40px; line-height: 1.2; color: var(--rose); margin: 0 0 28px; font-weight: 600; }
+  p { margin: 0 0 22px; }
+  .date { color: var(--soft); font-size: 15px; font-style: italic; margin-bottom: 24px; }
+  .sign { font-family: "Caveat", "Segoe Script", cursive; font-size: 34px; line-height: 1.3; color: var(--rose); margin: 36px 0 0; }
+  .sign span { display: block; color: var(--ink); }
+  .lilies { display: block; width: 100%; max-width: 280px; height: auto; margin: 28px auto 0; }
+  .caption { font-family: "Caveat", "Segoe Script", cursive; font-size: 34px; line-height: 1.2; color: var(--rose); text-align: center; margin: 10px 0 8px; }
+
+  @media (max-width: 520px) {
+    body { font-size: 17px; padding: calc(20px + env(safe-area-inset-top, 0px)) 12px calc(40px + env(safe-area-inset-bottom, 0px)); }
+    #stage { margin-top: 8vh; }
+    .envelope { margin-top: 48px; }
+    .hint { font-size: 28px; }
+    .letter { padding: 34px 22px 26px; }
+    .greeting { font-size: 34px; }
+    .lilies { max-width: 260px; }
+    .caption { font-size: 30px; }
+  }
+  @media (max-height: 560px) and (orientation: landscape) {
+    #stage { margin-top: 2vh; max-width: 340px; }
+    .envelope { margin-top: 36px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .flap, .peek, #stage, .seal { transition-duration: .01s; transition-delay: 0s; }
+    .bg { display: none; }
+    .letter { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="bg" id="bg" aria-hidden="true"></div>
+
+  <div id="stage">
+    <button class="envelope" id="env" type="button" aria-label="open the letter">
+      <span class="peek"></span>
+      <span class="pocket"></span>
+      <span class="flap"></span>
+      <span class="seal">&#9829;</span>
+    </button>
+    <p class="hint">a letter for you, tap to open</p>
+  </div>
+
+  <main class="letter" id="letter" hidden>
+    <p class="date">december 14, 2026</p>
+
+    <h1 class="greeting">hi there, my pretty baby :)</h1>
+
+    <p>i've been thinking about you since last night, and i can't stop. i wanted to write this down so you can read it slowly, whenever you're ready.</p>
+
+    <p>first, i'm sorry. i went to sleep while you were not okay. i knew you were sad, and you cried all night while i was resting. i should have stayed with you. i should have held your hand, listened, and told you it would be alright. instead you were alone, and i feel bad about that. i really do.</p>
+
+    <p>but i don't want this letter to be only about me saying sorry. i want it to be about you, because there are a few things i want you to hear.</p>
+
+    <p>you are not a bother to me. not even a little. you never have to hide it when you're sad, and you never have to pretend you're fine just so i won't get tired. your feelings are not too much for me. if you want to cry, talk, or just be quiet, i'm okay with all of it. i want to be the person you come to, not the person you hide from.</p>
+
+    <p>you are also stronger than you think. i see how much you carry, and you still stay kind and sweet to the people around you. i'm proud of you for that. even on the days you feel small, you are not small to me.</p>
+
+    <p>i'm really glad i have you. you make my days better just by being you. i love your smile, your laugh, and the little things you do that you probably don't even notice. being with you feels like home to me, and i never want you to feel like you don't matter. you matter a lot.</p>
+
+    <p>from now on, i'll do better. if you ever feel bad at night, even very late, wake me up or call me. i won't be mad. i would much rather lose some sleep than know you were crying alone. i'll also check on you more, so you don't always have to be the one who reaches out first. and if all i can do is sit beside you until it passes, i'll do that happily.</p>
+
+    <p>i'd also like to make it up to you in small ways, if you'll let me. maybe your favorite food, a long talk, or just time with me and no phone. you can tell me what would make you feel better, and i'll do my best.</p>
+
+    <p>you don't have to forgive me right away. take your time. i'll be here whenever you're ready to talk, and i'll listen.</p>
+
+    <p>please remember this: you are loved, you are not alone, and i'm on your side. always.</p>
+
+    <p>i love you, pretty baby. i'm sorry, and i'll show you with how i treat you every day.</p>
+
+    <p class="sign">with all my love,<span>kai</span></p>
+
+    <svg class="lilies" viewBox="0 0 300 280" role="img" aria-label="a bouquet of lilies">
+      <defs>
+        <g id="lily">
+          <g fill="#fbe3ea" stroke="#e3a1b4" stroke-width="1">
+            <path id="pt" d="M0 0 C-13 -14 -11 -40 0 -58 C11 -40 13 -14 0 0Z" transform="rotate(0)"/>
+            <path d="M0 0 C-13 -14 -11 -40 0 -58 C11 -40 13 -14 0 0Z" transform="rotate(120)"/>
+            <path d="M0 0 C-13 -14 -11 -40 0 -58 C11 -40 13 -14 0 0Z" transform="rotate(240)"/>
+          </g>
+          <g fill="#fff4f7" stroke="#e3a1b4" stroke-width="1">
+            <path d="M0 0 C-13 -14 -11 -40 0 -58 C11 -40 13 -14 0 0Z" transform="rotate(60)"/>
+            <path d="M0 0 C-13 -14 -11 -40 0 -58 C11 -40 13 -14 0 0Z" transform="rotate(180)"/>
+            <path d="M0 0 C-13 -14 -11 -40 0 -58 C11 -40 13 -14 0 0Z" transform="rotate(300)"/>
+          </g>
+          <g stroke="#c98a3a" stroke-width="1.5" fill="#d9822b">
+            <line x1="0" y1="0" x2="-12" y2="-20"/><circle cx="-12" cy="-20" r="2.6"/>
+            <line x1="0" y1="0" x2="2" y2="-24"/><circle cx="2" cy="-24" r="2.6"/>
+            <line x1="0" y1="0" x2="14" y2="-17"/><circle cx="14" cy="-17" r="2.6"/>
+          </g>
+          <circle r="4" fill="#9fc58a"/>
+        </g>
+      </defs>
+
+      <g fill="none" stroke="#6f9a5f" stroke-width="5" stroke-linecap="round">
+        <path d="M150 262 C150 200 150 150 150 112"/>
+        <path d="M150 262 C140 210 110 170 88 138"/>
+        <path d="M150 262 C162 210 192 170 214 138"/>
+        <path d="M150 262 C130 220 70 190 52 176"/>
+        <path d="M150 262 C170 220 230 190 248 176"/>
+      </g>
+      <g fill="#7fae6e">
+        <path d="M150 238 C120 215 100 205 86 214 C108 228 130 236 150 238Z"/>
+        <path d="M150 238 C180 215 200 205 214 214 C192 228 170 236 150 238Z"/>
+      </g>
+
+      <use href="#lily" transform="translate(52 150) scale(.62) rotate(-35)"/>
+      <use href="#lily" transform="translate(248 150) scale(.62) rotate(35)"/>
+      <use href="#lily" transform="translate(88 106) scale(.82) rotate(-18)"/>
+      <use href="#lily" transform="translate(214 106) scale(.82) rotate(18)"/>
+      <use href="#lily" transform="translate(150 72) scale(1)"/>
+
+      <path d="M128 252 L150 262 L172 252 L172 270 L150 262 L128 270Z" fill="#e58aa0"/>
+      <ellipse cx="150" cy="260" rx="8" ry="7" fill="#c9566f"/>
+    </svg>
+    <p class="caption">flowers for you, beautiful</p>
+  </main>
+
+<script>
+  (function () {
+    var bg = document.getElementById('bg');
+    var kinds = ['heart', 'petal', 'spark'];
+    var glyph = { heart: '\u2665', petal: '', spark: '\u2726' };
+    var n = window.innerWidth < 600 ? 16 : 28;
+    for (var i = 0; i < n; i++) {
+      var k = kinds[i % 3];
+      var el = document.createElement('i');
+      el.className = k;
+      el.textContent = glyph[k];
+      el.style.left = (Math.random() * 100) + '%';
+      el.style.fontSize = (12 + Math.random() * 16) + 'px';
+      el.style.animationDuration = (9 + Math.random() * 10) + 's';
+      el.style.animationDelay = (-Math.random() * 18) + 's';
+      el.style.setProperty('--dx', (Math.random() * 80 - 40) + 'px');
+      bg.appendChild(el);
+    }
+  })();
+  var env = document.getElementById('env');
+  var stage = document.getElementById('stage');
+  var letter = document.getElementById('letter');
+  env.addEventListener('click', function () {
+    if (env.classList.contains('open')) return;
+    env.classList.add('open');
+    setTimeout(function () { stage.classList.add('gone'); }, 1300);
+    setTimeout(function () {
+      stage.style.display = 'none';
+      letter.hidden = false;
+      window.scrollTo(0, 0);
+    }, 1900);
+  });
+</script>
+</body>
+</html>
